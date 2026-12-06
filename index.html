@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive Divide Table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool for grade 6, calm and clear
+   IDEA a printed fraction chart on a classroom wall, marked up with coloured pencils and a red pen
+   PICTURE the live table itself: cells tinted by their divisor, a red-pen ray through equal fractions
+   COLOUR white paper, ink #172033, exercise-book blue band #1f4fd1, red pen #e2332a, one pencil hue per divisor
+   TYPE Lexend 800 for titles and big fractions, Lexend 400/500 for text
+   LAYOUT laptop: table left, pencil box right; below, strip view left and questions right. phone: title, table, pencils, strips, questions */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f121a);--ink:light-dark(#172033,#e9ecf3);--mute:light-dark(#566176,#a2abbd);--line:light-dark(#d3d9e4,#2d3444);--cell:light-dark(#ffffff,#181d28);--panel:light-dark(#f4f6fa,#151a24);--band:light-dark(#1f4fd1,#173a9e);--hd:light-dark(#1f4fd1,#9db8ff);--red:light-dark(#e2332a,#ff6257);--shade:light-dark(#6b97f2,#4f7be0);--L:82%;--sat:80%;--dlm:1}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--L:31%;--sat:52%;--dlm:-.5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--L:31%;--sat:52%;--dlm:-.5}}
+.pc{--c:hsl(var(--h) calc(var(--sat) * var(--s)) calc(var(--L) + var(--dl) * var(--dlm)))}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.hd{background:var(--band);color:#fff}
+.hd .in{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font-size:clamp(32px,5vw,48px);font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+.lead{margin:10px 0 0;max-width:62ch}
+.sz label{display:block;font-weight:500;font-size:14px}
+.szr{display:flex;align-items:center;gap:12px}
+#size{width:min(240px,56vw);height:44px;accent-color:#ffd43b;cursor:pointer}
+#szo{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+main.band{padding-top:clamp(20px,3vw,36px)}
+.top,.bot{display:grid;gap:clamp(20px,3vw,36px);align-items:start}
+.top{grid-template-columns:minmax(0,1fr) 360px}
+.bot{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);margin-top:clamp(20px,3vw,36px)}
+@media(max-width:940px){.top,.bot{grid-template-columns:minmax(0,1fr)}}
+h2{margin:0 0 6px;font-size:22px;line-height:1.2;font-weight:700}
+.pan{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.hint,.mute{color:var(--mute);font-size:14px;margin:0 0 12px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--cell);color:var(--ink);font:500 15px/1 Lexend,system-ui,sans-serif;cursor:pointer}
+.btn.pri{background:var(--band);border-color:var(--band);color:#fff}
+.btn:hover{filter:brightness(1.1)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.facs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.f{display:grid;grid-template-columns:2.1em 38px minmax(0,1fr) 38px;align-items:center;min-height:48px;padding-right:2px;border-radius:10px;background:var(--cell);border-left:10px solid var(--c);box-shadow:inset 0 0 0 1px var(--line)}
+.f.on{background:var(--c);box-shadow:none}
+.fk{padding-left:8px;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.f output{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mute)}
+.f.on output{color:var(--ink)}
+.f button,.sq{width:38px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:700 20px/1 Lexend,system-ui,sans-serif;cursor:pointer}
+.f button:hover,.sq:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.sq{width:44px;height:44px;border:1.5px solid var(--line);background:var(--cell)}
+.board{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px}
+.axx{grid-column:2;font-size:14px;font-weight:500;color:var(--mute)}
+.axy{grid-column:1;grid-row:2;writing-mode:vertical-rl;font-size:14px;font-weight:500;color:var(--mute);padding-top:2.6em;display:flex;gap:4px}
+.up{text-orientation:upright}
+.tw{grid-column:2;grid-row:2;overflow-x:auto;container-type:inline-size;padding-bottom:4px}
+.gw{position:relative;min-width:calc(var(--cols) * 24px)}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:1fr;gap:2px;font-size:clamp(13px,calc(100cqi / var(--cols) * .34),18px)}
+.h{display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--hd);font-variant-numeric:tabular-nums}
+.c{appearance:none;border:0;margin:0;border-radius:4px;padding:.2em 0;background:var(--cell);color:var(--ink);font:500 1em/1.1 Lexend,system-ui,sans-serif;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:2.6em;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);transition:background-color .2s}
+.c.d{background:var(--c);box-shadow:none}
+.c:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.fz{border-bottom:1.5px solid currentColor;padding:0 .12em;margin-bottom:1px}
+.w{font-weight:700;font-size:1.15em}
+.c.ray{box-shadow:inset 0 0 0 2px var(--red)}
+.c.sel{box-shadow:inset 0 0 0 3px var(--red);font-weight:800}
+.c.ext{outline:2.5px dashed var(--ink);outline-offset:-5px}
+#ray{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#ray line{stroke:var(--red);stroke-width:2.5;stroke-linecap:round;opacity:.55}
+#ray circle{fill:var(--red)}
+.dh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:8px 0 10px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;font-size:34px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.fr>span:first-child{border-bottom:3px solid currentColor;padding:0 .1em}
+.eq{font-size:30px;font-weight:500;color:var(--mute)}
+.val{font-size:22px;font-weight:500;color:var(--mute);white-space:nowrap}
+.steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:700;margin-bottom:10px}
+.steps:empty{display:none}
+.chip{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;background:var(--c);font-weight:700;white-space:nowrap}
+.ar{color:var(--mute)}
+.bars{position:relative;height:100px;margin:4px 0 6px}
+.bars svg{position:absolute;inset:0;width:100%;height:100%}
+.bars text{font:700 15px Lexend,system-ui,sans-serif;fill:var(--ink)}
+.bars .bg{fill:var(--cell)}
+.bars .sh{fill:var(--shade)}
+.bars .tl{stroke:color-mix(in srgb,var(--ink) 35%,transparent);stroke-width:1}
+.bars .gl{stroke:var(--ink);stroke-width:3}
+.bars .ol{fill:none;stroke:var(--ink);stroke-width:1.5}
+.expl{margin:6px 0 12px;max-width:64ch}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:8px 0}
+#eo{min-width:1.6em;text-align:center;font-weight:700;font-size:18px}
+.et{color:var(--mute)}
+.tg{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:500}
+.tg input{width:22px;height:22px;margin:0;accent-color:var(--red)}
+.rl{margin:6px 0}
+.rays{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rays button{min-height:44px;min-width:52px;padding:0 10px;border-radius:10px;border:1.5px solid var(--red);background:var(--cell);color:var(--ink);font:700 15px Lexend,system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
+.rays button[aria-current=true]{background:var(--red);color:#fff}
+.qs ol{margin:10px 0 0;padding-left:1.3em;display:grid;gap:14px}
+.qs li p{margin:0 0 6px}
+.stat{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.stat b{white-space:nowrap}
+@media(max-width:600px){.pan{padding:14px}.fr{font-size:28px}.eq{font-size:24px}.val{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.c{transition:none}}
+</style>
+</head>
+<body>
+<header class="band hd">
+  <div class="in">
+    <div>
+      <h1>Interactive Divide Table</h1>
+      <p class="lead">Zähler stehen links, Nenner oben. Stell ein, womit gekürzt wird, und klick einen Bruch an: Darunter siehst du, was beim Kürzen mit den Teilen passiert.</p>
+    </div>
+    <div class="sz">
+      <label for="size">Tafelgröße</label>
+      <div class="szr"><input type="range" id="size" min="6" max="24" step="1"><output id="szo" for="size"></output></div>
+    </div>
+  </div>
+</header>
+<main class="band">
+  <div class="in">
+    <div class="top">
+      <section class="board" id="board" aria-label="Bruchtafel">
+        <div class="axx">Nenner →</div>
+        <div class="axy" aria-hidden="true"><span>Zähler</span><span class="up">↓</span></div>
+        <div class="tw"><div class="gw" id="gw"><div class="grid" id="grid"></div><svg id="ray" aria-hidden="true"></svg></div></div>
+      </section>
+      <aside class="pan" aria-labelledby="fh">
+        <h2 id="fh">Kürzen mit</h2>
+        <p class="hint">Jede Zahl darf mehrmals gewählt werden. Die Farbe einer Zelle zeigt, durch welche Zahl sie insgesamt gekürzt wurde.</p>
+        <div class="acts"><button type="button" class="btn pri" id="full">Vollständig kürzen</button><button type="button" class="btn" id="reset">Zurücksetzen</button></div>
+        <div class="facs" id="facs"></div>
+      </aside>
+    </div>
+    <div class="bot">
+      <section class="pan" aria-labelledby="dt">
+        <h2 id="dt">Ausgewählter Bruch</h2>
+        <div class="dh" id="dh"></div>
+        <div class="steps" id="steps"></div>
+        <div class="bars" id="bars"><svg id="bsvg" aria-hidden="true"></svg></div>
+        <p class="mute">Blau ist der gefärbte Anteil. Dicke Striche zeigen, welche Teile beim Kürzen zusammengefasst und beim Erweitern geteilt werden.</p>
+        <p class="expl" id="expl"></p>
+        <div class="row"><span>Erweitern mit</span><button type="button" class="sq" id="em" aria-label="Erweiterungszahl verkleinern">−</button><output id="eo">1</output><button type="button" class="sq" id="ep" aria-label="Erweiterungszahl vergrößern">+</button><span class="et" id="et"></span></div>
+        <div class="row"><label class="tg"><input type="checkbox" id="rayon"> Strahl zeigen</label></div>
+        <div class="rl"><span id="rv"></span><div class="rays" id="rays"></div></div>
+      </section>
+      <section class="pan qs" aria-labelledby="qh">
+        <h2 id="qh">Forscherfragen</h2>
+        <ol>
+          <li><p>Kürze nur mit 2. Welche Zellen werden gefärbt? Beschreibe das Muster und erkläre es.</p><button type="button" class="btn" data-q="1">Einstellen</button></li>
+          <li><p>Kürze zweimal mit 2 und vergleiche die Farben mit einmal 4. Was fällt dir auf?</p><button type="button" class="btn" data-q="2">Einstellen</button></li>
+          <li><p>Kürze vollständig. Welche Brüche bleiben weiß, und was gilt für ihren Zähler und Nenner?</p><button type="button" class="btn" data-q="3">Einstellen</button></li>
+          <li><p>Wähle 2/4 und zeig den Strahl. Was haben alle Brüche auf dem roten Strahl gemeinsam, und was hat ihr Wert mit der Steigung zu tun?</p><button type="button" class="btn" data-q="4">Einstellen</button></li>
+          <li><p>Warum steht auf der Diagonale immer 1? Was passiert mit einem Bruch, wenn du ihn an der Diagonale spiegelst?</p></li>
+          <li><p>Zum vollständigen Kürzen genügen wenige Zahlen. Welche brauchst du nie, und warum?</p></li>
+        </ol>
+        <p class="stat">In dieser Tafel sind <b id="cp"></b> von <b id="cpt"></b> Paaren teilerfremd (<b id="cpp"></b>). Je größer die Tafel, desto näher kommt der Anteil an 6/π² ≈ 60,8 %.</p>
+      </section>
+    </div>
+  </div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const PAL=[null,null,[52,1,0],[198,1,0],[28,1,-4],[328,1,0],[110,.8,0],[265,.7,2],[4,1,-6],[222,1,-8],[38,.55,4],[172,.9,-4],[78,.7,-8],[292,.6,-2],[18,.45,-10],[244,.6,-2],[350,.9,-12],[140,.5,-12],[190,.6,-14],[60,.6,-12],[310,.5,-12],[230,.3,-4],[160,.3,0],[10,.3,0],[280,.3,-12]];
+const cv=d=>{const p=PAL[d]||[0,0,0];return `--h:${p[0]};--s:${p[1]};--dl:${p[2]}%`};
+const gcd=(a,b)=>{while(b){const t=a%b;a=b;b=t}return a};
+const prime=k=>{if(k<2)return false;for(let i=2;i*i<=k;i++)if(k%i===0)return false;return true};
+const fullC=N=>{const c={};for(let k=2;k<=N;k++)if(prime(k)){let e=0,p=k;while(p<=N){e++;p*=k}c[k]=e}return c};
+const fr=(a,b)=>b===1?`${a}`:`${a}/${b}`;
+const frac=(a,b)=>b===1?`<span class="fr">${a}</span>`:`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const val=(z,n)=>{let m=n;while(m%2===0)m/=2;while(m%5===0)m/=5;return (m===1?'= ':'≈ ')+(z/n).toLocaleString('de-DE',{maximumFractionDigits:m===1?6:3})};
+const divs=g=>{const r=[];for(let k=2;k<=g;k++)if(g%k===0)r.push(k);return r};
+const W0=innerWidth;
+let st={N:W0<420?10:W0<600?12:16,c:{2:1,3:1},sel:[6,8],ray:true,ext:1};
+try{const s=JSON.parse(localStorage.getItem('divtab-v1'));if(s&&s.N>=6&&s.N<=24&&Array.isArray(s.sel))st=Object.assign(st,s)}catch(e){}
+st.sel=st.sel.map(v=>Math.min(Math.max(1,v|0),st.N));
+const save=()=>{try{localStorage.setItem('divtab-v1',JSON.stringify(st))}catch(e){}};
+const grid=$('#grid'),gw=$('#gw'),ray=$('#ray'),facs=$('#facs'),bars=$('#bars'),bsvg=$('#bsvg');
+const calc=(z,n)=>{let a=z,b=n;const u=[];for(let k=2;k<=st.N;k++)for(let i=0;i<(st.c[k]||0);i++)if(a%k===0&&b%k===0){a/=k;b/=k;u.push(k)}return{a,b,u,d:z/a}};
+
+function build(){
+  const N=st.N;gw.style.setProperty('--cols',N+1);
+  let h='<div class="h o" aria-hidden="true"></div>';
+  for(let n=1;n<=N;n++)h+=`<div class="h">${n}</div>`;
+  for(let z=1;z<=N;z++){h+=`<div class="h">${z}</div>`;for(let n=1;n<=N;n++)h+=`<button type="button" class="c" id="c${z}-${n}" data-z="${z}" data-n="${n}"></button>`}
+  grid.innerHTML=h;
+  let f='';
+  for(let k=2;k<=N;k++)f+=`<div class="f pc" id="f${k}" style="${cv(k)}"><span class="fk">${k}</span><button type="button" data-k="${k}" data-d="-1" aria-label="Kürzen mit ${k}: einmal weniger">−</button><output id="fo${k}">0</output><button type="button" data-k="${k}" data-d="1" aria-label="Kürzen mit ${k}: einmal mehr">+</button></div>`;
+  facs.innerHTML=f;
+  let cp=0;for(let z=1;z<=N;z++)for(let n=1;n<=N;n++)if(gcd(z,n)===1)cp++;
+  $('#cp').textContent=cp;$('#cpt').textContent=N*N;
+  $('#cpp').textContent=(cp/N/N*100).toLocaleString('de-DE',{maximumFractionDigits:1})+' %';
+  $('#size').value=N;$('#szo').textContent=`${N} × ${N}`;
+}
+
+function drawRay(){
+  const Wd=gw.clientWidth,Hd=gw.clientHeight;ray.setAttribute('viewBox',`0 0 ${Wd} ${Hd}`);
+  const o=grid.querySelector('.o'),s=document.getElementById(`c${st.sel[0]}-${st.sel[1]}`);
+  if(!st.ray||!o||!s||!Wd){ray.innerHTML='';return}
+  const cx=o.offsetLeft+o.offsetWidth/2,cy=o.offsetTop+o.offsetHeight/2;
+  const dx=s.offsetLeft+s.offsetWidth/2-cx,dy=s.offsetTop+s.offsetHeight/2-cy;
+  const t=Math.min((Wd-2-cx)/dx,(Hd-2-cy)/dy);
+  ray.innerHTML=`<line x1="${cx}" y1="${cy}" x2="${cx+dx*t}" y2="${cy+dy*t}"/><circle cx="${cx}" cy="${cy}" r="5"/>`;
+}
+
+function drawBars(){
+  const [sz,sn]=st.sel,R=calc(sz,sn),k=st.ext,rows=[{z:sz,n:sn,g:R.d}];
+  if(R.d>1)rows.push({z:R.a,n:R.b,g:1});
+  if(k>1)rows.push({z:R.a*k,n:R.b*k,g:k});
+  const RH=48,H=rows.length*RH;bars.style.height=H+'px';
+  const W=bsvg.clientWidth;if(!W)return;
+  const LB=64,wh=Math.max(1,Math.ceil(sz/sn)),gap=10,ww=(W-LB-(wh-1)*gap)/wh;
+  let h='';
+  rows.forEach((r,i)=>{
+    const y=i*RH+6,bh=30,seg=ww/r.n;
+    h+=`<text x="0" y="${y+bh/2+5}">${fr(r.z,r.n)}</text>`;
+    for(let w=0;w<wh;w++){
+      const x0=LB+w*(ww+gap),fz=Math.min(r.n,Math.max(0,r.z-w*r.n));
+      h+=`<rect class="bg" x="${x0}" y="${y}" width="${ww}" height="${bh}"/>`;
+      if(fz>0)h+=`<rect class="sh" x="${x0}" y="${y}" width="${fz*seg}" height="${bh}"/>`;
+      for(let j=1;j<r.n;j++)h+=`<line class="${r.g>1&&j%r.g===0?'gl':'tl'}" x1="${x0+j*seg}" y1="${y}" x2="${x0+j*seg}" y2="${y+bh}"/>`;
+      h+=`<rect class="ol" x="${x0}" y="${y}" width="${ww}" height="${bh}"/>`;
+    }
+  });
+  bsvg.setAttribute('viewBox',`0 0 ${W} ${H}`);bsvg.innerHTML=h;
+}
+
+function upd(){
+  const N=st.N,[sz,sn]=st.sel,g=gcd(sz,sn),z0=sz/g,n0=sn/g,R=calc(sz,sn),k=st.ext,ea=R.a*k,eb=R.b*k;
+  for(let z=1;z<=N;z++)for(let n=1;n<=N;n++){
+    const el=document.getElementById(`c${z}-${n}`),r=calc(z,n),key=r.a+'/'+r.b,s=z===sz&&n===sn;
+    if(el.dataset.v!==key){el.dataset.v=key;el.innerHTML=r.b===1?`<span class="w">${r.a}</span>`:`<span class="fz">${r.a}</span><span>${r.b}</span>`}
+    if(r.d>1){el.classList.add('pc','d');el.style.cssText=cv(r.d)}else{el.classList.remove('pc','d');el.style.cssText=''}
+    el.classList.toggle('sel',s);
+    el.classList.toggle('ray',st.ray&&!s&&z*n0===n*z0);
+    el.classList.toggle('ext',k>1&&z===ea&&n===eb);
+    el.setAttribute('aria-pressed',s);
+    el.setAttribute('aria-label',`${z}/${n}`+(r.d>1?`, gekürzt ${fr(r.a,r.b)}`:''));
+  }
+  for(let q=2;q<=N;q++){const c=st.c[q]||0;$('#f'+q).classList.toggle('on',c>0);$('#fo'+q).textContent=c?'×'+c:'0'}
+  $('#dh').innerHTML=frac(sz,sn)+(R.d>1?'<span class="eq">=</span>'+frac(R.a,R.b):'')+`<span class="val">${val(z0,n0)}</span>`;
+  let a=sz,b=sn,ch=`<span>${a}/${b}</span>`;
+  for(const q of R.u){a/=q;b/=q;ch+=`<span class="ar">→</span><span class="chip pc" style="${cv(q)}">:${q}</span><span class="ar">→</span><span>${fr(a,b)}</span>`}
+  $('#steps').innerHTML=R.u.length?ch:'';
+  const rg=gcd(R.a,R.b);let ex;
+  if(R.d>1)ex=`Kürzen mit ${R.d}${R.u.length>1?` (${R.u.join(' · ')})`:''} fasst je ${R.d} Teile zu einem größeren zusammen: Aus ${sn} Teilen werden ${R.b}, aus ${sz} gefärbten werden ${R.a}. Der gefärbte Anteil bleibt gleich groß. `+(rg>1?`Weiter kürzbar mit ${divs(rg).join(', ')}.`:`${fr(R.a,R.b)} ist vollständig gekürzt.`);
+  else if(g>1)ex=`Mit den eingestellten Zahlen lässt sich ${sz}/${sn} nicht kürzen. Zähler und Nenner sind aber beide durch ${divs(g).join(', ')} teilbar.`;
+  else ex=`${sz}/${sn} ist schon vollständig gekürzt: ${sz} und ${sn} haben außer 1 keinen gemeinsamen Teiler.`;
+  $('#expl').textContent=ex;
+  $('#eo').textContent=k;
+  $('#et').textContent=k>1?`${fr(R.a,R.b)} erweitert mit ${k} ergibt ${ea}/${eb}`+(ea<=N&&eb<=N?', in der Tafel gestrichelt markiert.':', liegt außerhalb der Tafel.'):`Erweitern teilt jedes Teil von ${fr(R.a,R.b)} in gleich große Stücke.`;
+  let rb='';for(let t=1;z0*t<=N&&n0*t<=N;t++){const za=z0*t,na=n0*t;rb+=`<button type="button" data-z="${za}" data-n="${na}" aria-current="${za===sz&&na===sn}">${za}/${na}</button>`}
+  $('#rays').innerHTML=rb;
+  $('#rv').textContent=`Gleich viel wert wie ${sz}/${sn} sind in der Tafel diese Brüche. Ihr gemeinsamer Wert ${fr(z0,n0)} ist die Steigung des roten Strahls: ${n0} nach rechts, ${z0} nach unten.`;
+  $('#rayon').checked=st.ray;
+  drawRay();drawBars();save();
+}
+
+const select=(z,n)=>{st.sel=[z,n];upd()};
+grid.addEventListener('click',e=>{const c=e.target.closest('.c');if(c)select(+c.dataset.z,+c.dataset.n)});
+grid.addEventListener('keydown',e=>{
+  const c=e.target.closest('.c'),m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+  if(!c||!m)return;e.preventDefault();
+  const z=Math.min(st.N,Math.max(1,+c.dataset.z+m[0])),n=Math.min(st.N,Math.max(1,+c.dataset.n+m[1]));
+  select(z,n);document.getElementById(`c${z}-${n}`).focus();
+});
+facs.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;
+  st.c[k]=Math.min(9,Math.max(0,(st.c[k]||0)+(+b.dataset.d)));if(!st.c[k])delete st.c[k];upd();
+});
+$('#rays').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.z,+b.dataset.n)});
+$('#full').addEventListener('click',()=>{st.c=fullC(st.N);upd()});
+$('#reset').addEventListener('click',()=>{st.c={};st.ext=1;upd()});
+$('#em').addEventListener('click',()=>{st.ext=Math.max(1,st.ext-1);upd()});
+$('#ep').addEventListener('click',()=>{st.ext=Math.min(12,st.ext+1);upd()});
+$('#rayon').addEventListener('change',e=>{st.ray=e.target.checked;upd()});
+$('#size').addEventListener('input',e=>{
+  st.N=+e.target.value;for(const k in st.c)if(+k>st.N)delete st.c[k];
+  st.sel=st.sel.map(v=>Math.min(v,st.N));build();upd();
+});
+document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>{
+  const q=+b.dataset.q;st.ext=1;
+  if(q===1){st.c={2:1};st.sel=[2,4]}
+  if(q===2){st.c={2:2};st.sel=st.N>=8?[4,8]:[2,4]}
+  if(q===3){st.c=fullC(st.N)}
+  if(q===4){st.c=fullC(st.N);st.sel=[2,4];st.ray=true}
+  upd();
+  const r=$('#board').getBoundingClientRect();
+  if(r.top<0||r.top>innerHeight*.6)$('#board').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}));
+const roRay=new ResizeObserver(()=>drawRay());roRay.observe(gw);
+const roBars=new ResizeObserver(()=>drawBars());roBars.observe(bsvg);
+build();upd();
+}
+</script>
+</body>
+</html>
